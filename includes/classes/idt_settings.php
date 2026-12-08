@@ -67,7 +67,7 @@ class IdtSettings
                 if ($where != '') {
                     $where .= " AND ";
                 }
-                $where .= "social.name = '" . (string)$filters['name'] . "'";
+                $where .= "social.name = '" . esc_sql((string)$filters['name']) . "'";
             }
 
             //Setting value filter
@@ -75,7 +75,7 @@ class IdtSettings
                 if ($where != '') {
                     $where .= " AND ";
                 }
-                $where .= "social.value = '" . (string)$filters['value'] . "'";
+                $where .= "social.value = '" . esc_sql((string)$filters['value']) . "'";
             }
 
             //Setting language filter
@@ -83,7 +83,7 @@ class IdtSettings
                 if ($where != '') {
                     $where .= " AND ";
                 }
-                $where .= "social.lang = '" . (string)$filters['lang'] . "'";
+                $where .= "social.lang = '" . esc_sql((string)$filters['lang']) . "'";
             }
         }
 
@@ -137,14 +137,14 @@ class IdtSettings
                     $query .= "(`id`, `code`, `name`, `url`, `lang`, `is_custom`) ";
                     $query .= "VALUES (";
                     $query .= "'', ";
-                    $query .= "'" . (string)str_replace(' ', '_', strtolower($key . '_' . $value['lang'])) . "', ";
-                    $query .= "'" . (string)$key . "', ";
-                    $query .= "'" . (string)$value['url'] . "', ";
-                    $query .= "'" . (string)$value['lang'] . "', ";
+                    $query .= "'" . esc_sql(str_replace(' ', '_', strtolower($key . '_' . $value['lang']))) . "', ";
+                    $query .= "'" . esc_sql((string)$key) . "', ";
+                    $query .= "'" . esc_sql((string)$value['url']) . "', ";
+                    $query .= "'" . esc_sql((string)$value['lang']) . "', ";
                     $query .= "false";
                     $query .= ") ";
                     $query .= "ON DUPLICATE KEY UPDATE ";
-                    $query .= "url = '" . (string)$value['url'] . "';";
+                    $query .= "url = '" . esc_sql((string)$value['url']) . "';";
 
                     $queryResults[] = $wpdb->query($query);
                 }
@@ -213,7 +213,7 @@ class IdtSettings
                 if ($where != '') {
                     $where .= " AND ";
                 }
-                $where .= "settings.name = '" . (string)$filters['name'] . "'";
+                $where .= "settings.name = '" . esc_sql((string)$filters['name']) . "'";
             }
 
             //Setting value filter
@@ -221,7 +221,7 @@ class IdtSettings
                 if ($where != '') {
                     $where .= " AND ";
                 }
-                $where .= "settings.value = '" . (string)$filters['value'] . "'";
+                $where .= "settings.value = '" . esc_sql((string)$filters['value']) . "'";
             }
 
             //Setting group filter
@@ -229,7 +229,7 @@ class IdtSettings
                 if ($where != '') {
                     $where .= " AND ";
                 }
-                $where .= "settings.group = '" . (string)$filters['group'] . "'";
+                $where .= "settings.group = '" . esc_sql((string)$filters['group']) . "'";
             }
 
             //Setting language filter
@@ -237,7 +237,7 @@ class IdtSettings
                 if ($where != '') {
                     $where .= " AND ";
                 }
-                $where .= "settings.lang = '" . (string)$filters['lang'] . "'";
+                $where .= "settings.lang = '" . esc_sql((string)$filters['lang']) . "'";
             }
         }
 
@@ -285,14 +285,14 @@ class IdtSettings
                 $query .= "(`id`, `code`, `name`, `value`, `group`, `lang`) ";
                 $query .= "VALUES (";
                 $query .= "'', ";
-                $query .= "'" . (string)str_replace(' ', '_', strtolower($key . '_' . $value['lang'])) . "', ";
-                $query .= "'" . (string)$key . "', ";
-                $query .= "'" . (string)$value['value'] . "', ";
-                $query .= "'" . (string)$value['group'] . "', ";
-                $query .= "'" . (string)$value['lang'] . "'";
+                $query .= "'" . esc_sql(str_replace(' ', '_', strtolower($key . '_' . $value['lang']))) . "', ";
+                $query .= "'" . esc_sql((string)$key) . "', ";
+                $query .= "'" . esc_sql((string)$value['value']) . "', ";
+                $query .= "'" . esc_sql((string)$value['group']) . "', ";
+                $query .= "'" . esc_sql((string)$value['lang']) . "'";
                 $query .= ") ";
                 $query .= "ON DUPLICATE KEY UPDATE ";
-                $query .= "value = '" . (string)$value['value'] . "';";
+                $query .= "value = '" . esc_sql((string)$value['value']) . "';";
 
                 $queryResults[] = $wpdb->query($query);
             }
@@ -414,7 +414,7 @@ class IdtSettings
                 if ($where != '') {
                     $where .= " AND ";
                 }
-                $where .= "templates.tpl_name = '" . (string)$filters['templateName'] . "'";
+                $where .= "templates.tpl_name = '" . esc_sql((string)$filters['templateName']) . "'";
             }
 
             //Setting template type filter
@@ -422,7 +422,7 @@ class IdtSettings
                 if ($where != '') {
                     $where .= " AND ";
                 }
-                $where .= "templates.tpl_type = '" . (string)$filters['templateType'] . "'";
+                $where .= "templates.tpl_type = '" . esc_sql((string)$filters['templateType']) . "'";
             }
 
             //Setting is child theme template filter
@@ -438,7 +438,7 @@ class IdtSettings
                 if ($where != '') {
                     $where .= " AND ";
                 }
-                $where .= "templates.status = '" . (string)$filters['status'] . "'";
+                $where .= "templates.status = '" . esc_sql((string)$filters['status']) . "'";
             }
         }
 
@@ -489,21 +489,21 @@ class IdtSettings
             $query .= "(`id`, `code`, `tpl_name`, `tpl_type`, `critical_css`, `critical_css_files`, `critical_css_scss_files`, `css`, `css_files`, `css_scss_files`, `scripts_header`, `scripts_header_files`, `scripts_footer`, `scripts_footer_files`, `is_child_theme`, `status`) ";
             $query .= "VALUES (";
             $query .= "'', ";
-            $query .= "'" . (string)str_replace('.php', '', strtolower($values['templateName'])) . "', ";
-            $query .= "'" . (string)$values['templateName'] . "', ";
-            $query .= "'" . (string)$values['templateType'] . "', ";
-            $query .= "'" . json_encode($resources['criticalCss']) . "', ";
-            $query .= "'" . json_encode((array)$values['criticalCss']) . "', ";
-            $query .= "'" . json_encode((array)$values['criticalCssScssFiles']) . "', ";
-            $query .= "'" . json_encode($resources['css']) . "', ";
-            $query .= "'" . json_encode((array)$values['css']) . "', ";
-            $query .= "'" . json_encode((array)$values['cssScssFiles']) . "', ";
-            $query .= "'" . json_encode($resources['headerScripts']) . "', ";
-            $query .= "'" . json_encode((array)$values['headerScripts']) . "', ";
-            $query .= "'" . json_encode($resources['footerScripts']) . "', ";
-            $query .= "'" . json_encode((array)$values['footerScripts']) . "', ";
+            $query .= "'" . esc_sql(str_replace('.php', '', strtolower($values['templateName']))) . "', ";
+            $query .= "'" . esc_sql((string)$values['templateName']) . "', ";
+            $query .= "'" . esc_sql((string)$values['templateType']) . "', ";
+            $query .= "'" . esc_sql(json_encode($resources['criticalCss'])) . "', ";
+            $query .= "'" . esc_sql(json_encode((array)$values['criticalCss'])) . "', ";
+            $query .= "'" . esc_sql(json_encode((array)$values['criticalCssScssFiles'])) . "', ";
+            $query .= "'" . esc_sql(json_encode($resources['css'])) . "', ";
+            $query .= "'" . esc_sql(json_encode((array)$values['css'])) . "', ";
+            $query .= "'" . esc_sql(json_encode((array)$values['cssScssFiles'])) . "', ";
+            $query .= "'" . esc_sql(json_encode($resources['headerScripts'])) . "', ";
+            $query .= "'" . esc_sql(json_encode((array)$values['headerScripts'])) . "', ";
+            $query .= "'" . esc_sql(json_encode($resources['footerScripts'])) . "', ";
+            $query .= "'" . esc_sql(json_encode((array)$values['footerScripts'])) . "', ";
             $query .= 0 . ", ";
-            $query .= "'" . (string)$values['status'] . "' ";
+            $query .= "'" . esc_sql((string)$values['status']) . "' ";
             $query .= ") ";
 
             $queryResults[] = $wpdb->query($query);
@@ -552,20 +552,20 @@ class IdtSettings
 
             $query = "UPDATE " . $dbName . " ";
             $query .= "SET ";
-            $query .= "code = '" . (string)str_replace('.php', '', strtolower($values['templateName'])) . "', ";
-            $query .= "tpl_name = '" . (string)$values['templateName'] . "', ";
-            $query .= "tpl_type = '" . (string)$values['templateType'] . "', ";
-            $query .= "critical_css = '" . json_encode($resources['criticalCss']) . "', ";
-            $query .= "critical_css_files = '" . json_encode((array)$values['criticalCss']) . "', ";
-            $query .= "critical_css_scss_files = '" . json_encode((array)$values['criticalCssScssFiles']) . "', ";
-            $query .= "css = '" . json_encode($resources['css']) . "', ";
-            $query .= "css_files = '" . json_encode((array)$values['css']) . "', ";
-            $query .= "css_scss_files = '" . json_encode((array)$values['cssScssFiles']) . "', ";
-            $query .= "scripts_header = '" . json_encode($resources['headerScripts']) . "', ";
-            $query .= "scripts_header_files = '" . json_encode((array)$values['headerScripts']) . "', ";
-            $query .= "scripts_footer = '" . json_encode($resources['footerScripts']) . "', ";
-            $query .= "scripts_footer_files = '" . json_encode((array)$values['footerScripts']) . "', ";
-            $query .= "status = '" . (string)$values['status'] . "' ";
+            $query .= "code = '" . esc_sql(str_replace('.php', '', strtolower($values['templateName']))) . "', ";
+            $query .= "tpl_name = '" . esc_sql((string)$values['templateName']) . "', ";
+            $query .= "tpl_type = '" . esc_sql((string)$values['templateType']) . "', ";
+            $query .= "critical_css = '" . esc_sql(json_encode($resources['criticalCss'])) . "', ";
+            $query .= "critical_css_files = '" . esc_sql(json_encode((array)$values['criticalCss'])) . "', ";
+            $query .= "critical_css_scss_files = '" . esc_sql(json_encode((array)$values['criticalCssScssFiles'])) . "', ";
+            $query .= "css = '" . esc_sql(json_encode($resources['css'])) . "', ";
+            $query .= "css_files = '" . esc_sql(json_encode((array)$values['css'])) . "', ";
+            $query .= "css_scss_files = '" . esc_sql(json_encode((array)$values['cssScssFiles'])) . "', ";
+            $query .= "scripts_header = '" . esc_sql(json_encode($resources['headerScripts'])) . "', ";
+            $query .= "scripts_header_files = '" . esc_sql(json_encode((array)$values['headerScripts'])) . "', ";
+            $query .= "scripts_footer = '" . esc_sql(json_encode($resources['footerScripts'])) . "', ";
+            $query .= "scripts_footer_files = '" . esc_sql(json_encode((array)$values['footerScripts'])) . "', ";
+            $query .= "status = '" . esc_sql((string)$values['status']) . "' ";
 
             $query .= "WHERE id = " . (int)$values['id'] . ";";
 
