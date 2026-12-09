@@ -26,6 +26,34 @@ function idtEmblaCarouselInit(target = '') {
                 try {
                     options = JSON.parse(carouselSettings);
 
+                    // Embla's autoplay/autoScroll plugins treat numeric options
+                    // (delay, startDelay, speed) as a function when the value isn't
+                    // a number, so a blank value coming from an ACF field throws
+                    // "t is not a function" as soon as the carousel has more than
+                    // one scroll snap. Coerce them to numbers (or drop them so the
+                    // plugin falls back to its own numeric defaults).
+                    const toNumber = (value) => {
+                        if (value === '' || value === null || typeof value === 'undefined') return undefined;
+                        const parsed = Number(value);
+                        return Number.isNaN(parsed) ? undefined : parsed;
+                    };
+
+                    const sanitizeNumericOptions = (config, keys) => {
+                        if (!config || typeof config !== 'object') return;
+                        keys.forEach((key) => {
+                            if (!config.hasOwnProperty(key)) return;
+                            const parsed = toNumber(config[key]);
+                            if (typeof parsed === 'undefined') {
+                                delete config[key];
+                            } else {
+                                config[key] = parsed;
+                            }
+                        });
+                    };
+
+                    sanitizeNumericOptions(options.autoplay, ['delay', 'startDelay']);
+                    sanitizeNumericOptions(options.autoScroll, ['startDelay', 'speed']);
+
                     if (options.hasOwnProperty('behavior')) {
                         switch (options.behavior) {
                             case 'autoScroll':
@@ -74,6 +102,17 @@ function idtEmblaCarouselInit(target = '') {
                     options.behavior
                 );
                 emblaApi.on('destroy', removeDotBtnsAndClickHandlers);
+
+                const dotProgressEnabled = options.dotProgress === true || options.dotProgress === 'true';
+
+                if (options.behavior === 'autoplay' && dotProgressEnabled) {
+                    const removeDotProgressHandlers = idtEmblaCarouselInitDotProgress(
+                        emblaApi,
+                        dotsNode,
+                        { autoplay: options.autoplay ? { ...options.autoplay } : {} }
+                    );
+                    emblaApi.on('destroy', removeDotProgressHandlers);
+                }
             }
         }
     }
@@ -195,6 +234,104 @@ function idtEmblaCarouselAddDotBtnsAndClickHandlers(emblaApi, dotsNode, behavior
     return () => {
         dotsNode.innerHTML = ''
     }
+}
+
+/**
+ * Animates a fill/progress bar on the currently selected dot, synced to the
+ * autoplay delay. The active dot gets `.is-progress-active` and the
+ * `--idt-dot-progress-duration` CSS variable; the rest of the look is done in CSS.
+ *
+ * @param emblaApi the Embla instance
+ * @param dotsNode the dots container node
+ * @param options  { autoplay: { delay } } used to read the progress duration
+ * @return function a cleanup handler
+ */
+function idtEmblaCarouselInitDotProgress(emblaApi, dotsNode, options = {}) {
+    if (!emblaApi || !dotsNode) {
+        return function () {};
+    }
+
+    const autoplay = emblaApi?.plugins()?.autoplay;
+    if (!autoplay) {
+        return function () {};
+    }
+
+    let animationFrame = null;
+    let timeoutId = null;
+
+    const getDelay = () => {
+        if (options?.autoplay?.delay) {
+            const parsed = Number(options.autoplay.delay);
+
+            if (!Number.isNaN(parsed) && parsed > 0) {
+                return parsed;
+            }
+        }
+
+        return 3000;
+    };
+
+    const getDotNodes = () => dotsNode.querySelectorAll('.embla__dot');
+
+    const clearProgress = () => {
+        getDotNodes().forEach((dot) => {
+            dot.classList.remove('is-progress-active');
+            dot.style.removeProperty('--idt-dot-progress-duration');
+        });
+    };
+
+    const activateCurrentDotProgress = () => {
+        clearProgress();
+
+        const selectedIndex = emblaApi.selectedScrollSnap();
+        const dotNodes = getDotNodes();
+        const activeDot = dotNodes[selectedIndex];
+
+        if (!activeDot) return;
+
+        activeDot.style.setProperty('--idt-dot-progress-duration', `${getDelay()}ms`);
+
+        // Force a reflow so the CSS animation restarts from 0 on every slide.
+        void activeDot.offsetWidth;
+
+        activeDot.classList.add('is-progress-active');
+    };
+
+    const restartProgress = () => {
+        cancelAnimationFrame(animationFrame);
+        clearTimeout(timeoutId);
+
+        animationFrame = requestAnimationFrame(() => {
+            activateCurrentDotProgress();
+        });
+    };
+
+    const onPointerDown = () => {
+        clearProgress();
+    };
+
+    const onSelect = () => {
+        restartProgress();
+    };
+
+    const onReInit = () => {
+        timeoutId = setTimeout(() => {
+            restartProgress();
+        }, 0);
+    };
+
+    emblaApi.on('init', onReInit);
+    emblaApi.on('reInit', onReInit);
+    emblaApi.on('select', onSelect);
+    emblaApi.on('pointerDown', onPointerDown);
+
+    restartProgress();
+
+    return () => {
+        cancelAnimationFrame(animationFrame);
+        clearTimeout(timeoutId);
+        clearProgress();
+    };
 }
 
 /**

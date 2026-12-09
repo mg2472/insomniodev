@@ -26,6 +26,37 @@ class IdtResources
     public function addThemeResources($template = ''): void
     {
         $settings = new IdtSettings();
+        $args = $this->getCurrentTemplateArgs((string) $template);
+
+        if ($args['templateName'] != '') {
+            $resources = $settings->getTemplatesSettings($args);
+
+            if (!empty($resources)) {
+                $this->addThemeScripts($resources[0]);
+                $this->addThemeStyles($resources[0]);
+            } else {
+                $this->addDefaultThemeStyles();
+                $this->addDefaultThemeScripts();
+            }
+        } else {
+            $this->addDefaultThemeStyles();
+            $this->addDefaultThemeScripts();
+        }
+    }
+
+    /**
+     * Resolve which panel template (wp_idt_templates) applies to the current request.
+     *
+     * Taxonomy archives match by taxonomy name (what the panel lists via get_taxonomies(),
+     * e.g. "product_cat"), not by the queried term's name. The fallback uses the template
+     * file name, normalized so Windows paths (backslashes) match too.
+     *
+     * @param string $template Current template path
+     * @return array{templateType: string, templateName: string, status: string}
+     * @version 1.0.0
+     */
+    private function getCurrentTemplateArgs(string $template = ''): array
+    {
         $args = [
             'templateType' => '',
             'templateName' => '',
@@ -48,30 +79,15 @@ class IdtResources
         } else if (is_tax()) {
             $term = get_queried_object();
             $args['templateType'] = 'taxonomy';
-            $args['templateName'] = $term->name;
+            $args['templateName'] = ($term instanceof WP_Term) ? $term->taxonomy : '';
         } else if (is_category()) {
             $args['templateType'] = 'taxonomy';
             $args['templateName'] = 'category';
         } else if ($template != '') {
-            $templateName = explode('/', $template);
-            $templateName = end($templateName);
-            $args['templateName'] = $templateName;
+            $args['templateName'] = wp_basename(wp_normalize_path($template));
         }
 
-        if ($args['templateName'] != '') {
-            $resources = $settings->getTemplatesSettings($args);
-
-            if (!empty($resources)) {
-                $this->addThemeScripts($resources[0]);
-                $this->addThemeStyles($resources[0]);
-            } else {
-                $this->addDefaultThemeStyles();
-                $this->addDefaultThemeScripts();
-            }
-        } else {
-            $this->addDefaultThemeStyles();
-            $this->addDefaultThemeScripts();
-        }
+        return $args;
     }
 
     /**
@@ -242,37 +258,7 @@ class IdtResources
     {
         if (!is_admin()) {
             $settings = new IdtSettings();
-            $args = [
-                'templateType' => '',
-                'templateName' => '',
-                'status' => 'enabled',
-            ];
-
-            if (is_front_page()) {
-                $args['templateType'] = 'wordpressTPL';
-                $args['templateName'] = 'front-page.php';
-            } else if (is_home()) {
-                $args['templateType'] = 'wordpressTPL';
-                $args['templateName'] = 'home.php';
-            } else if (is_singular() && !is_singular(['post', 'page'])) {
-                $post = get_post();
-                $args['templateType'] = 'postType';
-                $args['templateName'] = $post->post_type;
-            } else if (is_single()) {
-                $args['templateType'] = 'wordpressTPL';
-                $args['templateName'] = 'single.php';
-            } else if (is_tax()) {
-                $term = get_queried_object();
-                $args['templateType'] = 'taxonomy';
-                $args['templateName'] = $term->name;
-            } else if (is_category()) {
-                $args['templateType'] = 'taxonomy';
-                $args['templateName'] = 'category';
-            } else if ($template != '') {
-                $templateName = explode('/', $template);
-                $templateName = end($templateName);
-                $args['templateName'] = $templateName;
-            }
+            $args = $this->getCurrentTemplateArgs((string) $template);
 
             if ($args['templateName'] != '') {
                 $resources = $settings->getTemplatesSettings($args);

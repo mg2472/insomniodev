@@ -41,6 +41,25 @@ function idtTFAdminIncludes(): void
     add_action( 'wp_ajax_save_settings', 'idt_admin_ajax_handler::save_settings' );
     add_action( 'wp_ajax_getAdminTemplate', 'idt_admin_ajax_handler::getAdminTemplate' );
     add_action( 'wp_ajax_saveThemeSettings', 'idt_admin_ajax_handler::saveThemeSettings' );
+
+    // wp_ajax_* corre para cualquier usuario con sesión (también clientes de WooCommerce):
+    // los endpoints del panel solo los puede usar un administrador.
+    foreach (['adminRequestsRouter', 'get_admin_template', 'save_settings', 'getAdminTemplate', 'saveThemeSettings'] as $action) {
+        add_action('wp_ajax_' . $action, 'idtTFAdminAjaxGuard', 0);
+    }
+}
+
+/**
+ * Rejects admin dashboard AJAX requests from users who can't manage the site.
+ * Runs before the real handlers (priority 0) and stops the request.
+ *
+ * @return void
+ */
+function idtTFAdminAjaxGuard(): void
+{
+    if (!current_user_can('manage_options')) {
+        wp_send_json(['message' => 'Forbidden', 'errors' => ['forbidden']], 403);
+    }
 }
 
 /**

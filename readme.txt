@@ -5,7 +5,7 @@ Theme URI: https://github.com/mg2472/insomniodev
 Author: Oscar Muñoz
 Author URI: https://github.com/mg2472/insomniodev
 Description: Wordpress Theme for Developers with utilities, functions, libraries and more to optimize the website development process.
-Version: 1.14.0
+Version: 1.14.2
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tested up to: 6.8.2

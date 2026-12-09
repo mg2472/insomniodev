@@ -118,51 +118,61 @@ function idtFormStepsValidation(form, callback = null) {
 
         if(steps.length) {
             for(let step of steps) {
-                const stepSubmit = step.querySelector('[data-to-step]');
+                const stepSubmits = step.querySelectorAll('[data-to-step]');
 
-                if(stepSubmit) {
-                    stepSubmit.addEventListener('click', (e) => {
-                        e.preventDefault();
+                if (stepSubmits.length) {
+                    for (let stepSubmit of stepSubmits) {
+                        stepSubmit.addEventListener('click', (e) => {
+                            e.preventDefault();
 
-                        const stepSubmitType = stepSubmit.getAttribute('type');
-                        const validateStep = stepSubmit.dataset.validateStep;
-                        const toStep = stepSubmit.dataset.toStep;
-                        const inputs = step.querySelectorAll('input, select, textarea');
-                        const elementLoader = `<div class="idt-spinner idt-form__loader" role="status">
-                                                    <span class="idt-visually-hidden">Loading...</span>
-                                               </div>`;
-                        let isValidFormStep = {
-                            isValidInputs: true
-                        };
-                        let loader = null;
+                            const stepSubmitType = stepSubmit.getAttribute('type');
+                            const validateStep = stepSubmit.dataset.validateStep ? stepSubmit.dataset.validateStep === 'true' : false;
+                            const toStep = stepSubmit.dataset.toStep;
+                            const inputs = step.querySelectorAll('input, select, textarea');
+                            const elementLoader = `<div class="idt-spinner idt-form__loader" role="status">
+                                                        <span class="idt-visually-hidden">Loading...</span>
+                                                   </div>`;
+                            let isValidFormStep = {
+                                isValidInputs: true
+                            };
+                            let loader = null;
 
-                        step.insertAdjacentHTML('beforeend', elementLoader);
+                            step.insertAdjacentHTML('beforeend', elementLoader);
 
-                        loader = step.querySelector('.idt-form__loader');
+                            loader = step.querySelector('.idt-form__loader');
 
-                        stepSubmit.disabled = true;
+                            stepSubmit.disabled = true;
 
-                        if(validateStep) {
-                            if(inputs) {
-                                idtRemoveErrorMessages(form);
-                                isValidFormStep = idtInputsValidation(inputs);
+                            if(validateStep) {
+                                if(inputs) {
+                                    idtRemoveErrorMessages(form);
+                                    isValidFormStep = idtInputsValidation(inputs);
+                                }
                             }
-                        }
 
-                        if(isValidFormStep.isValidInputs) {
-                            const nextStep = form.querySelector(`[data-step="${toStep}"]`);
+                            if(isValidFormStep.isValidInputs) {
+                                const nextStep = form.querySelector(`[data-step="${toStep}"]`);
 
-                            if(stepSubmitType === 'submit') {
-                                if(callback) {
-                                    callback(form, loader, stepSubmit, steps, step, toStep, stepsIndicators);
+                                if(stepSubmitType === 'submit') {
+                                    if(callback) {
+                                        callback(form, loader, stepSubmit, steps, step, toStep, stepsIndicators);
+                                    }else {
+                                        form.submit();
+
+                                        stepSubmit.disabled = false;
+
+                                        if(loader) {
+                                            loader.remove();
+                                        }
+                                    }
                                 }else {
-                                    form.submit();
-
                                     stepSubmit.disabled = false;
 
                                     if(loader) {
                                         loader.remove();
                                     }
+
+                                    idtFormNextStep(steps, toStep, stepsIndicators);
                                 }
                             }else {
                                 stepSubmit.disabled = false;
@@ -170,17 +180,9 @@ function idtFormStepsValidation(form, callback = null) {
                                 if(loader) {
                                     loader.remove();
                                 }
-
-                                idtFormNextStep(steps, toStep, stepsIndicators);
                             }
-                        }else {
-                            stepSubmit.disabled = false;
-
-                            if(loader) {
-                                loader.remove();
-                            }
-                        }
-                    });
+                        });
+                    }
                 }
             }
         }
